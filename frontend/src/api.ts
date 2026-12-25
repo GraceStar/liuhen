@@ -42,10 +42,23 @@ export const getMe = () =>
   http.get<User>('/auth/me').then(r => r.data)
 
 // ──────────────────────────────────────────────
-// 分类（无需登录）
+// 父主题（分类）
 // ──────────────────────────────────────────────
+/** 获取当前可见的父主题（系统预置 + 自己创建的） */
 export const getCategories = () =>
   http.get<Category[]>('/categories').then(r => r.data)
+
+/** 新建自定义父主题（与工作/学习/观察并列） */
+export const createCategory = (data: { name: string; icon?: string }) =>
+  http.post<Category>('/categories', data).then(r => r.data)
+
+/** 修改自定义父主题（名称/图标） */
+export const updateCategory = (id: number, data: { name?: string; icon?: string }) =>
+  http.put<Category>(`/categories/${id}`, data).then(r => r.data)
+
+/** 删除自定义父主题（下面不能有主题） */
+export const deleteCategory = (id: number) =>
+  http.delete<{ ok: boolean }>(`/categories/${id}`).then(r => r.data)
 
 // ──────────────────────────────────────────────
 // 主题（需要登录）

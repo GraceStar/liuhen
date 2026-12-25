@@ -1,18 +1,34 @@
 <script setup lang="ts">
-/** 总览面板 - 首页 */
+/**
+ * 总览面板 - 首页
+ * ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ * 展示：
+ *  - 今日待办入口卡片（永远指向当天）
+ *  - 按父主题分组的卡片（工作/学习/观察 + 用户自定义的父主题）
+ *  - 支持新建父主题、编辑/删除自定义父主题、在指定父主题下新建主题
+ */
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useDataStore } from '@/stores/data'
-import { Plus, Circle, Clock, CheckCircle2, Sparkles, Loader2, ListTodo, Briefcase, User } from '@lucide/vue'
+import { Plus, Sparkles, Loader2, ListTodo, FolderPlus, Pencil } from '@lucide/vue'
 import AddTopicDialog from '@/components/AddTopicDialog.vue'
+import AddCategoryDialog from '@/components/AddCategoryDialog.vue'
+import EditCategoryDialog from '@/components/EditCategoryDialog.vue'
 import { getDailySummary } from '@/api'
-import type { DailySummary } from '@/types'
+import type { DailySummary, Category } from '@/types'
 import { formatChinese, todayStr } from '@/composables/useDate'
 
 const router = useRouter()
 const data = useDataStore()
-const showAddTopic = ref(false)
 const ready = ref(false)
+
+// 新建主题对话框（可指定默认选中的父主题）
+const showAddTopic = ref(false)
+const addTopicCategoryId = ref<number | null>(null)
+// 新建父主题对话框
+const showAddCategory = ref(false)
+// 正在编辑的父主题（仅自定义父主题可编辑）
+const editingCategory = ref<Category | null>(null)
 
 // 今日待办汇总（顶部入口卡片）
 const todaySummary = ref<DailySummary | null>(null)
@@ -29,7 +45,7 @@ onMounted(async () => {
   ready.value = true
 })
 
-// 按分类聚合（仅分组，不加载所有任务）
+// 按父主题聚合（仅分组，不加载所有任务）
 const categoryStats = computed(() => {
   return data.categories.map(cat => {
     const catTopics = data.topics.filter(t => t.categoryId === cat.id)
@@ -49,6 +65,12 @@ function goTopic(topicId: number) {
 function goDaily() {
   router.push('/daily')
 }
+
+/** 打开「新建主题」对话框；可传入父主题 ID，让该父主题默认被选中 */
+function openAddTopic(categoryId?: number) {
+  addTopicCategoryId.value = categoryId ?? null
+  showAddTopic.value = true
+}
 </script>
 
 <template>
@@ -58,17 +80,25 @@ function goDaily() {
 
   <div v-else class="p-6 max-w-5xl mx-auto space-y-6">
     <!-- 页面标题 -->
-    <div class="flex items-center justify-between">
+    <div class="flex items-center justify-between flex-wrap gap-3">
       <div>
         <h1 class="text-xl font-bold text-[var(--text-primary)]">总览面板</h1>
         <p class="text-sm text-[var(--text-secondary)] mt-0.5">结构化记录工作、学习与生活观察</p>
       </div>
-      <button
-        @click="showAddTopic = true"
-        class="btn-magnetic flex items-center gap-1.5 px-4 py-2 text-sm font-medium bg-primary-500 text-white rounded-lg hover:bg-primary-600"
-      >
-        <Plus :size="16" /> 新建主题
-      </button>
+      <div class="flex items-center gap-2">
+        <button
+          @click="showAddCategory = true"
+          class="flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg border border-[var(--border-color)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-secondary)] transition-colors"
+        >
+          <FolderPlus :size="16" /> 新建父主题
+        </button>
+        <button
+          @click="openAddTopic()"
+          class="btn-magnetic flex items-center gap-1.5 px-4 py-2 text-sm font-medium bg-primary-500 text-white rounded-lg hover:bg-primary-600"
+        >
+          <Plus :size="16" /> 新建主题
+        </button>
+      </div>
     </div>
 
     <!-- 今日待办入口卡片 -->
@@ -116,20 +146,31 @@ function goDaily() {
       </div>
     </div>
 
-    <!-- 分类卡片网格 -->
+    <!-- 父主题卡片网格 -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
       <div
         v-for="stat in categoryStats"
         :key="stat.id"
         class="card p-5 space-y-4 hover:border-primary-200 dark:hover:border-primary-800 transition-colors"
       >
-        <!-- 分类头部 -->
-        <div class="flex items-center gap-2.5">
-          <span class="text-2xl">{{ stat.icon }}</span>
-          <div>
-            <h3 class="font-semibold text-[var(--text-primary)]">{{ stat.name }}</h3>
-            <p class="text-xs text-[var(--text-tertiary)]">{{ stat.topicCount }} 个主题</p>
+        <!-- 父主题头部 -->
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">{{ stat.icon }}</span>
+            <div>
+              <h3 class="font-semibold text-[var(--text-primary)]">{{ stat.name }}</h3>
+              <p class="text-xs text-[var(--text-tertiary)]">{{ stat.topicCount }} 个主题</p>
+            </div>
           </div>
+          <!-- 自定义父主题才有编辑入口 -->
+          <button
+            v-if="stat.isCustom"
+            @click="editingCategory = stat"
+            class="p-1 rounded hover:bg-[var(--bg-surface-hover)] text-[var(--text-tertiary)] hover:text-primary-500 transition-colors"
+            title="编辑父主题"
+          >
+            <Pencil :size="14" />
+          </button>
         </div>
 
         <!-- 主题列表 -->
@@ -148,12 +189,34 @@ function goDaily() {
           </button>
         </div>
         <div v-else class="py-4 text-center text-xs text-[var(--text-tertiary)]">
-          暂无主题，点击上方「新建主题」
+          暂无主题
         </div>
+
+        <!-- 在父主题下新建主题 -->
+        <button
+          @click="openAddTopic(stat.id)"
+          class="w-full flex items-center justify-center gap-1 py-1.5 text-xs rounded-lg border border-dashed border-[var(--border-color)] text-[var(--text-tertiary)] hover:text-primary-500 hover:border-primary-300 transition-colors"
+        >
+          <Plus :size="12" /> 添加主题
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- 新建主题对话框 -->
-  <AddTopicDialog v-if="showAddTopic" @close="showAddTopic = false" />
+  <!-- 新建主题对话框（传入默认父主题） -->
+  <AddTopicDialog
+    v-if="showAddTopic"
+    :default-category-id="addTopicCategoryId"
+    @close="showAddTopic = false"
+  />
+
+  <!-- 新建父主题对话框 -->
+  <AddCategoryDialog v-if="showAddCategory" @close="showAddCategory = false" />
+
+  <!-- 编辑父主题对话框 -->
+  <EditCategoryDialog
+    v-if="editingCategory"
+    :category="editingCategory"
+    @close="editingCategory = null"
+  />
 </template>

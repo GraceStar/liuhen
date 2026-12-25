@@ -6,14 +6,21 @@
  * 好处是编译时就能发现拼写错误和类型不匹配。
  */
 
-export type CategoryType = 'work' | 'study' | 'observe'
+/**
+ * 父主题类型：
+ *   'work' / 'study' / 'observe' = 系统预置三大类
+ *   'custom' = 用户自定义的父主题（type 统一记为 custom）
+ */
+export type CategoryType = string
 
+/** 父主题（分类） */
 export interface Category {
   id: number
   name: string
   type: CategoryType
   icon: string
   sortOrder: number
+  isCustom?: boolean   // true = 用户自定义的父主题（可改名/删除）
   createdAt: string
 }
 
@@ -23,6 +30,8 @@ export interface Topic {
   description: string
   categoryId: number
   categoryType: CategoryType
+  categoryName?: string | null   // 所属父主题名称（后端返回）
+  categoryIcon?: string | null   // 所属父主题图标（后端返回）
   isDefault: boolean
   color: string
   createdAt: string

@@ -43,9 +43,15 @@ async def list_topics(
         query = query.where(Topic.category_id == category_id)
     result = await db.execute(query)
     topics = result.scalars().all()
-    # categoryType 在 to_dict() 里是 None，这里用预先加载的关系填充
+    # categoryType / categoryName / categoryIcon 在 to_dict() 里是空的，这里用预加载的关系填充
+    # 前端用 categoryName + categoryIcon 展示主题所属父主题的徽标（支持自定义父主题）
     return [
-        {**t.to_dict(), "categoryType": t.category.type if t.category else None}
+        {
+            **t.to_dict(),
+            "categoryType": t.category.type if t.category else None,
+            "categoryName": t.category.name if t.category else None,
+            "categoryIcon": t.category.icon if t.category else None,
+        }
         for t in topics
     ]
 
@@ -61,8 +67,12 @@ async def create_topic(
     """
     # 检查分类是否存在（防止传入不存在的 categoryId）
     result = await db.execute(select(Category).where(Category.id == data.categoryId))
-    if not result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="分类不存在")
+    category = result.scalar_one_or_none()
+    if not category:
+        raise HTTPException(status_code=404, detail="父主题不存在")
+    # 自定义父主题只能被它的创建者使用（系统预置的 user_id 为 NULL，所有人都能用）
+    if category.user_id is not None and category.user_id != current_user.id:
+        raise HTTPException(status_code=404, detail="父主题不存在或无权限")
 
     # 检查同名主题（同一用户下不能重名）
     result = await db.execute(
@@ -85,7 +95,12 @@ async def create_topic(
     db.add(topic)
     await db.flush()
     await db.refresh(topic)
-    return topic.to_dict()
+    return {
+        **topic.to_dict(),
+        "categoryType": category.type,
+        "categoryName": category.name,
+        "categoryIcon": category.icon,
+    }
 
 
 @router.put("/{topic_id}")

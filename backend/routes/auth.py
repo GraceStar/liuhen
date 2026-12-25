@@ -91,9 +91,14 @@ async def register(data: RegisterRequest, db: AsyncSession = Depends(get_db)):
     # 自动创建默认「日常工作」主题（每个新用户都有）
     from models import Category, CategoryType
     result = await db.execute(
-        select(Category).where(Category.type == CategoryType.WORK.value)
+        select(Category).where(
+            Category.type == CategoryType.WORK.value,
+            Category.user_id.is_(None),   # 只取系统预置的「工作」父主题（自定义父主题的 type 是 custom）
+        )
     )
-    work_category = result.scalar_one()
+    work_category = result.scalar_one_or_none()
+    if work_category is None:
+        raise HTTPException(status_code=500, detail="系统预置分类缺失，请联系管理员")
     default_topic = Topic(
         name="日常工作",
         description="默认工作主题，用于记录日常工作事务",

@@ -120,6 +120,25 @@ export const useDataStore = defineStore('data', () => {
     tasks.value = []
   }
 
+  // ─── 父主题（分类）CRUD ───
+  async function createNewCategory(name: string, icon: string) {
+    const category = await api.createCategory({ name, icon })
+    categories.value.push(category)
+    return category
+  }
+
+  async function editCategory(id: number, payload: { name?: string; icon?: string }) {
+    const updated = await api.updateCategory(id, payload)
+    const idx = categories.value.findIndex(c => c.id === id)
+    if (idx >= 0) categories.value[idx] = updated
+    return updated
+  }
+
+  async function removeCategory(id: number) {
+    await api.deleteCategory(id)
+    categories.value = categories.value.filter(c => c.id !== id)
+  }
+
   return {
     // state
     categories, topics, tasks, activeCategoryId, activeTopicId, loading,
@@ -129,5 +148,6 @@ export const useDataStore = defineStore('data', () => {
     // actions
     loadCategories, loadTopics, loadTasks, selectTopic,
     addTask, editTask, removeTask, createNewTopic, removeTopic, updateTopic, setCategory,
+    createNewCategory, editCategory, removeCategory,
   }
 })

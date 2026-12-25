@@ -93,20 +93,28 @@ class User(Base):
 
 
 # ──────────────────────────────────────────────
-# 分类表 — 全局共享（所有用户看到的分类相同）
+# 父主题（分类）表 — 系统预置三类 + 用户自定义父主题
 # ──────────────────────────────────────────────
 class Category(Base):
     """
-    分类表：工作 / 学习 / 观察 —— 系统预置，所有用户共享。
-    不绑定到具体用户，由 seed_data() 自动创建。
+    父主题表：工作 / 学习 / 观察 是系统预置，所有用户共享；
+    用户也可以创建自己的父主题（如「财务」「运动」），仅自己可见。
+
+    user_id 为 NULL  → 系统预置的全局父主题（seed_data 创建）
+    user_id 非 NULL  → 某个用户自定义的父主题（只有该用户能看到）
+
+    注意：name 和 type 不再有全局唯一约束，
+    因为不同用户可以各自创建同名父主题（如 A 和 B 都有「财务」）。
+    重名校验改在接口层按「全局 + 当前用户」范围做。
     """
     __tablename__ = "categories"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    name = Column(String(50), nullable=False, unique=True)
-    type = Column(String(30), nullable=False, unique=True)  # 对应 CategoryType 的值
+    name = Column(String(50), nullable=False)
+    type = Column(String(30), nullable=False)  # work / study / observe / custom
     icon = Column(String(10), default="📋")
     sort_order = Column(Integer, default=0)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)  # NULL = 系统预置
     created_at = Column(DateTime, default=datetime.utcnow)
 
     topics = relationship("Topic", back_populates="category", cascade="all, delete-orphan")
@@ -118,6 +126,7 @@ class Category(Base):
             "type": self.type,
             "icon": self.icon,
             "sortOrder": self.sort_order,
+            "isCustom": self.user_id is not None,  # 是否为用户自定义的父主题
             "createdAt": self.created_at.isoformat() if self.created_at else None,
         }
 

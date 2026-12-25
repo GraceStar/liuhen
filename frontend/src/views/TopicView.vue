@@ -80,8 +80,7 @@ const columns = computed(() => [
             data.activeTopic.categoryType === 'study' ? 'bg-green-50 text-green-600 dark:bg-green-900/30 dark:text-green-400' :
             'bg-purple-50 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400',
           ]">
-            {{ data.activeTopic.categoryType === 'work' ? '💼 工作' :
-               data.activeTopic.categoryType === 'study' ? '📚 学习' : '🔍 观察' }}
+            {{ data.activeTopic.categoryIcon || '' }} {{ data.activeTopic.categoryName || '未分类' }}
           </span>
         </div>
         <p v-if="data.activeTopic.description" class="text-sm text-[var(--text-secondary)] mt-1">

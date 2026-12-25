@@ -34,13 +34,18 @@ class LoginResponse(BaseModel):
 
 
 # ──────────────────────────────────────────────
-# Category
+# Category（父主题）
 # ──────────────────────────────────────────────
 class CategoryCreate(BaseModel):
+    """创建自定义父主题 — 用户只需提供名称和图标"""
     name: str = Field(..., min_length=1, max_length=50)
-    type: str = Field(..., pattern="^(work|study|observe)$")
-    icon: str = Field(default="📋")
-    sort_order: int = Field(default=0, ge=0)
+    icon: str = Field(default="📋", max_length=10)
+
+
+class CategoryUpdate(BaseModel):
+    """修改自定义父主题 — 名称 / 图标"""
+    name: Optional[str] = Field(None, min_length=1, max_length=50)
+    icon: Optional[str] = Field(None, max_length=10)
 
 
 class CategoryOut(BaseModel):
@@ -49,6 +54,7 @@ class CategoryOut(BaseModel):
     type: str
     icon: str
     sortOrder: int
+    isCustom: bool = False
     createdAt: Optional[str] = None
 
     model_config = {"from_attributes": True}
