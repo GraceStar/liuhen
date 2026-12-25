@@ -7,6 +7,7 @@
 import { ref, computed } from 'vue'
 import { X, Save, Trash2, Loader2 } from '@lucide/vue'
 import { useDataStore } from '@/stores/data'
+import { getErrorMessage } from '@/utils/error'
 import type { Category } from '@/types'
 
 const props = defineProps<{ category: Category }>()
@@ -36,8 +37,8 @@ async function save() {
       icon: icon.value,
     })
     emit('close')
-  } catch (e: any) {
-    errorMsg.value = e?.response?.data?.detail || '保存失败，请重试'
+  } catch (e) {
+    errorMsg.value = getErrorMessage(e, '保存失败，请重试')
   } finally {
     saving.value = false
   }
@@ -49,9 +50,9 @@ async function remove() {
   try {
     await data.removeCategory(props.category.id)
     emit('close')
-  } catch (e: any) {
+  } catch (e) {
     // 如果父主题下还有主题，后端会返回 400 提示先处理
-    errorMsg.value = e?.response?.data?.detail || '删除失败，请重试'
+    errorMsg.value = getErrorMessage(e, '删除失败，请重试')
     showDeleteConfirm.value = false
   } finally {
     saving.value = false

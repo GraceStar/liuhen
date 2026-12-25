@@ -82,8 +82,11 @@ tail -f /var/log/liuhen/backend.log
 # 重新加载 Nginx 配置
 systemctl reload nginx
 
-# 更新代码
+# 更新代码（前端 + 后端都更新）
 bash /opt/liuhen/deploy/update.sh
+
+# 只更新后端（改的只是 Python 代码时用，更快）
+bash /opt/liuhen/deploy/update-backend.sh
 ```
 
 ## 后续：配域名 + HTTPS

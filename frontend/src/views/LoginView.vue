@@ -11,6 +11,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { getErrorMessage } from '@/utils/error'
 import { LogIn, UserPlus, Loader2 } from '@lucide/vue'
 
 const router = useRouter()
@@ -34,9 +35,9 @@ async function handleLogin() {
   try {
     await auth.login(username.value.trim(), password.value)
     router.push('/')  // 登录成功，跳回主页
-  } catch (e: any) {
+  } catch (e) {
     // 后端返回的错误信息在 e.response.data.detail 里
-    errorMessage.value = e?.response?.data?.detail || '登录失败，请检查网络连接'
+    errorMessage.value = getErrorMessage(e, '登录失败，请检查网络连接')
   } finally {
     loading.value = false
   }

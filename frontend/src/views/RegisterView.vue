@@ -8,6 +8,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { getErrorMessage } from '@/utils/error'
 import { UserPlus, ArrowLeft, Loader2, Check } from '@lucide/vue'
 
 const router = useRouter()
@@ -35,8 +36,8 @@ async function handleRegister() {
   try {
     await auth.register(username.value.trim(), password.value)
     router.push('/')  // 注册成功 → 跳主页
-  } catch (e: any) {
-    errorMessage.value = e?.response?.data?.detail || '注册失败，请稍后重试'
+  } catch (e) {
+    errorMessage.value = getErrorMessage(e, '注册失败，请稍后重试')
   } finally {
     loading.value = false
   }

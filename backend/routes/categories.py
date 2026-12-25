@@ -100,7 +100,7 @@ async def create_category(
             or_(Category.user_id.is_(None), Category.user_id == current_user.id),
         )
     )
-    if result.scalar_one_or_none():
+    if result.scalars().first():
         raise HTTPException(status_code=400, detail="已存在同名父主题")
 
     # 新父主题排到最后
@@ -153,7 +153,7 @@ async def update_category(
                 or_(Category.user_id.is_(None), Category.user_id == current_user.id),
             )
         )
-        if duplicate.scalar_one_or_none():
+        if duplicate.scalars().first():
             raise HTTPException(status_code=400, detail="已存在同名父主题")
         update_data["name"] = new_name
 

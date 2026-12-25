@@ -10,6 +10,7 @@
 import { ref, computed } from 'vue'
 import { X, Plus, FolderPlus } from '@lucide/vue'
 import { useDataStore } from '@/stores/data'
+import { getErrorMessage } from '@/utils/error'
 import type { Category } from '@/types'
 import AddCategoryDialog from '@/components/AddCategoryDialog.vue'
 
@@ -41,8 +42,8 @@ async function submit() {
     const topic = await data.createNewTopic(name.value.trim(), description.value.trim(), categoryId.value)
     emit('close')
     if (topic) data.selectTopic(topic.id)
-  } catch (e: any) {
-    errorMsg.value = e?.response?.data?.detail || '创建失败，请重试'
+  } catch (e) {
+    errorMsg.value = getErrorMessage(e, '创建失败，请重试')
   } finally {
     saving.value = false
   }

@@ -8,6 +8,7 @@
 import { ref, computed } from 'vue'
 import { X, Plus, Loader2 } from '@lucide/vue'
 import { useDataStore } from '@/stores/data'
+import { getErrorMessage } from '@/utils/error'
 import type { Category } from '@/types'
 
 const emit = defineEmits<{ close: []; created: [category: Category] }>()
@@ -31,9 +32,9 @@ async function submit() {
     const category = await data.createNewCategory(name.value.trim(), icon.value.trim() || '📋')
     emit('created', category)
     emit('close')
-  } catch (e: any) {
-    // 后端会返回 400 + detail（如「已存在同名父主题」）
-    errorMsg.value = e?.response?.data?.detail || '创建失败，请重试'
+  } catch (e) {
+    // 显示真实错误原因：同名冲突 / 未登录 / 后端未启动 / 500 等
+    errorMsg.value = getErrorMessage(e, '创建失败，请重试')
   } finally {
     saving.value = false
   }

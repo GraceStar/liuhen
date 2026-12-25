@@ -1,5 +1,6 @@
 """数据库连接配置 - 类似 Android Room 的 Database 类"""
 import os
+from sqlalchemy import event
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase
 from dotenv import load_dotenv
@@ -10,6 +11,28 @@ DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./liuhen.db")
 
 engine = create_async_engine(DATABASE_URL, echo=False)
 async_session = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+
+
+# ──────────────────────────────────────────────
+# SQLite 并发优化（很关键，否则会偶发 500 "database is locked"）
+# ──────────────────────────────────────────────
+# SQLite 默认是「回滚日志」模式：读和写互斥。
+# 前端有轮询请求（每日待办汇总等），如果「读」还没结束、同时又来一个「写」
+# （比如新建父主题），写入就会报 database is locked → 接口 500。
+#
+# 解决办法（每次建立连接时执行 3 条 PRAGMA）：
+#   1. journal_mode=WAL   → 读写不再互斥（读可以读到旧快照，写照常进行）
+#   2. busy_timeout=5000  → 万一真撞上了，等 5 秒而不是立刻报错
+#   3. synchronous=NORMAL → WAL 模式下的推荐值，兼顾安全与速度
+if DATABASE_URL.startswith("sqlite"):
+
+    @event.listens_for(engine.sync_engine, "connect")
+    def _set_sqlite_pragma(dbapi_connection, connection_record):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA journal_mode=WAL")
+        cursor.execute("PRAGMA busy_timeout=5000")
+        cursor.execute("PRAGMA synchronous=NORMAL")
+        cursor.close()
 
 
 class Base(DeclarativeBase):
