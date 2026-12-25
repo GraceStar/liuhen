@@ -33,6 +33,10 @@ const loading = ref(false)
 const newTitlePersonal = ref('')
 const newTitleWork = ref('')
 
+// 各分区输入框的 DOM 引用，用于「点加号但没输入时自动聚焦」
+const personalInput = ref<HTMLInputElement | null>(null)
+const workInput = ref<HTMLInputElement | null>(null)
+
 // ─── 按分区拆分（未完成在前，已完成沉底，由后端排序保证） ───
 const personalTodos = computed(() => todos.value.filter(t => t.zone === 'personal'))
 const workTodos = computed(() => todos.value.filter(t => t.zone === 'work'))
@@ -79,14 +83,25 @@ function goToday() {
 // ─── 添加待办 ───
 async function handleAdd(zone: DailyZone) {
   const title = (zone === 'personal' ? newTitlePersonal.value : newTitleWork.value).trim()
-  if (!title) return
+
+  // 输入框为空时：不是静默无反应，而是聚焦到输入框，让用户先输入
+  if (!title) {
+    if (zone === 'personal') personalInput.value?.focus()
+    else workInput.value?.focus()
+    return
+  }
 
   const todo = await createDailyTodo({ title, zone, date: currentDate.value })
   todos.value.push(todo)
 
-  // 清空输入框
-  if (zone === 'personal') newTitlePersonal.value = ''
-  else newTitleWork.value = ''
+  // 清空输入框，并保持焦点方便连续录入
+  if (zone === 'personal') {
+    newTitlePersonal.value = ''
+    personalInput.value?.focus()
+  } else {
+    newTitleWork.value = ''
+    workInput.value?.focus()
+  }
 }
 
 // ─── 勾选完成 / 取消 ───
@@ -207,6 +222,7 @@ const viewingToday = computed(() => isToday(currentDate.value))
         <!-- 添加输入框 -->
         <div class="px-4 py-3 border-t border-[var(--border-color)] flex items-center gap-2">
           <input
+            ref="personalInput"
             v-model="newTitlePersonal"
             @keydown.enter="handleAdd('personal')"
             type="text"
@@ -283,6 +299,7 @@ const viewingToday = computed(() => isToday(currentDate.value))
         <!-- 添加输入框 -->
         <div class="px-4 py-3 border-t border-[var(--border-color)] flex items-center gap-2">
           <input
+            ref="workInput"
             v-model="newTitleWork"
             @keydown.enter="handleAdd('work')"
             type="text"
