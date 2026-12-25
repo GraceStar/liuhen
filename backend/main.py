@@ -22,8 +22,8 @@ from fastapi.responses import JSONResponse
 import traceback
 from database import init_db
 # 必须先导入所有 Model，SQLAlchemy 才知道要建哪些表
-from models import User, Category, Topic, Task
-from routes import categories, topics, tasks, ai, auth
+from models import User, Category, Topic, Task, DailyTodo
+from routes import categories, topics, tasks, ai, auth, daily_todos
 
 
 @asynccontextmanager
@@ -110,6 +110,7 @@ app.include_router(categories.router)  # 分类列表
 app.include_router(topics.router)      # 主题 CRUD（需登录）
 app.include_router(tasks.router)       # 任务 CRUD（需登录）
 app.include_router(ai.router)          # AI 分析（需登录）
+app.include_router(daily_todos.router) # 每日待办（需登录）
 
 
 @app.get("/")

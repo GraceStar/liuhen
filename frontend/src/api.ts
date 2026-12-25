@@ -17,6 +17,7 @@ import type {
   Category, Topic, Task, TaskStatus,
   AchievementSummary, AIAnalysisResult, AnnualSummary,
   AuthResult, User,
+  DailyTodo, DailyZone, DailySummary, CalendarDayStat,
 } from './types'
 
 /** 创建 axios 实例 — 所有请求共享同一个 baseURL 和拦截器 */
@@ -99,3 +100,36 @@ export const analyzeTopic = (topicId: number, promptExtra?: string) =>
 
 export const getAnnualSummary = (topicId: number, year: number) =>
   http.post<AnnualSummary>('/ai/annual-summary', { topicId, year }).then(r => r.data)
+
+// ──────────────────────────────────────────────
+// 每日待办（需要登录）
+// ──────────────────────────────────────────────
+/** 获取某天的每日待办（默认今天；打开今天时后端自动滚动遗留项） */
+export const getDailyTodos = (date?: string) =>
+  http.get<DailyTodo[]>('/daily-todos', {
+    params: date ? { date } : {}
+  }).then(r => r.data)
+
+/** 创建每日待办 */
+export const createDailyTodo = (data: { title: string; zone: DailyZone; date?: string }) =>
+  http.post<DailyTodo>('/daily-todos', data).then(r => r.data)
+
+/** 更新每日待办（改标题/分区/完成状态） */
+export const updateDailyTodo = (id: number, data: { title?: string; zone?: DailyZone; done?: boolean }) =>
+  http.put<DailyTodo>(`/daily-todos/${id}`, data).then(r => r.data)
+
+/** 删除每日待办 */
+export const deleteDailyTodo = (id: number) =>
+  http.delete<{ ok: boolean }>(`/daily-todos/${id}`).then(r => r.data)
+
+/** 某天待办汇总（总览入口 + 日历点选查看） */
+export const getDailySummary = (date?: string) =>
+  http.get<DailySummary>('/daily-todos/summary', {
+    params: date ? { date } : {}
+  }).then(r => r.data)
+
+/** 日历月度统计 */
+export const getCalendarStats = (year: number, month: number) =>
+  http.get<Record<string, CalendarDayStat>>('/daily-todos/calendar', {
+    params: { year, month }
+  }).then(r => r.data)

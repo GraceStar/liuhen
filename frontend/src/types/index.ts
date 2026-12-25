@@ -89,3 +89,42 @@ export interface AuthResult {
   token: string    // JWT 令牌，后续所有 API 调用都要带上
   user: User       // 用户基本信息
 }
+
+// ──────────────────────────────────────────────
+// 每日待办相关类型（新增）
+// ──────────────────────────────────────────────
+
+/** 每日待办的分区 — 个人区 / 工作区 */
+export type DailyZone = 'personal' | 'work'
+
+/** 每日待办事项 */
+export interface DailyTodo {
+  id: number
+  zone: DailyZone
+  title: string
+  todoDate: string      // 当前归属日期 YYYY-MM-DD
+  startDate: string     // 最早创建日期（用于「开始于 xx/xx」标注）
+  done: boolean
+  doneAt: string | null // 完成时间
+  createdAt: string
+  updatedAt: string
+}
+
+/** 某天待办汇总（总览入口 + 日历点选查看） */
+export interface DailySummary {
+  date: string
+  total: number
+  done: number
+  personalTotal: number
+  personalDone: number
+  workTotal: number
+  workDone: number
+  pending: number
+}
+
+/** 日历月度统计：日期 -> 完成情况 */
+export interface CalendarDayStat {
+  done: number
+  pending: number
+  total: number
+}

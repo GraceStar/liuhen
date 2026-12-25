@@ -25,6 +25,8 @@ import TopicView from './views/TopicView.vue'
 import AchievementView from './views/AchievementView.vue'
 import LoginView from './views/LoginView.vue'
 import RegisterView from './views/RegisterView.vue'
+import DailyTodoView from './views/DailyTodoView.vue'
+import CalendarView from './views/CalendarView.vue'
 
 // ─── 路由配置 ───
 // 每个路由 = 一个 URL 路径 + 对应的页面组件
@@ -46,6 +48,18 @@ const routes = [
     path: '/',
     name: 'home',
     component: HomeView,
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/daily',
+    name: 'daily',
+    component: DailyTodoView,
+    meta: { requiresAuth: true },
+  },
+  {
+    path: '/calendar',
+    name: 'calendar',
+    component: CalendarView,
     meta: { requiresAuth: true },
   },
   {

@@ -8,11 +8,25 @@
   Base              = RoomDatabase 的基类
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 """
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, Enum as SqlEnum
 from sqlalchemy.orm import relationship
 from database import Base
 import enum
+
+
+# ──────────────────────────────────────────────
+# 中国时区（东八区）— 用于计算「今天」的日期
+# ──────────────────────────────────────────────
+# 为什么要显式指定时区？
+#   服务器可能部署在 UTC 时区，如果不指定，凌晨 0~8 点之间的
+#   「今天」会算错一天。这里固定用东八区，保证日期对用户正确。
+CST = timezone(timedelta(hours=8))
+
+
+def today_str() -> str:
+    """返回中国时区的「今天」日期，格式 YYYY-MM-DD（如 2026-12-25）"""
+    return datetime.now(CST).date().isoformat()
 
 
 # ──────────────────────────────────────────────
@@ -41,6 +55,12 @@ class ImportanceLevel(int, enum.Enum):
     FIVE = 5
 
 
+class DailyZone(str, enum.Enum):
+    """每日待办的分区 — 个人区 / 工作区"""
+    PERSONAL = "personal"  # 个人区
+    WORK = "work"          # 工作区
+
+
 # ──────────────────────────────────────────────
 # 用户表 — 每个用户可以独立注册账号
 # ──────────────────────────────────────────────
@@ -60,6 +80,8 @@ class User(Base):
 
     # 一对多关系：一个用户有多个主题，删除用户时级联删除其所有主题
     topics = relationship("Topic", back_populates="user", cascade="all, delete-orphan")
+    # 一对多关系：一个用户有多个每日待办
+    daily_todos = relationship("DailyTodo", back_populates="user", cascade="all, delete-orphan")
 
     def to_dict(self):
         """转为 API 可返回的字典格式"""
@@ -174,6 +196,57 @@ class Task(Base):
             "importance": self.importance,
             "topicId": self.topic_id,
             "completedAt": self.completed_at.isoformat() if self.completed_at else None,
+            "createdAt": self.created_at.isoformat() if self.created_at else None,
+            "updatedAt": self.updated_at.isoformat() if self.updated_at else None,
+        }
+
+
+# ──────────────────────────────────────────────
+# 每日待办表 — 每天的工作区 / 个人区待办事项
+# ──────────────────────────────────────────────
+class DailyTodo(Base):
+    """
+    每日待办表：记录某一天的工作区 / 个人区待办事项。
+
+    核心设计（跨天滚动）：
+      - 每个待办有一个 todo_date（它属于哪一天）
+      - 如果当天没做完，第二天打开页面时会「滚动」：
+        自动把之前未完成的待办带到今天，同时保留 start_date
+        （开始日期）用来标注「这件事从哪天开始拖到现在」。
+      - done 标记完成后沉到底部；done_at 记录完成时间。
+
+    字段说明：
+      zone       : personal（个人区）/ work（工作区）
+      todo_date  : 这个待办当前属于哪一天（跨天滚动时更新）
+      start_date : 待办最早是哪天创建的（用于展示「开始于 xx/xx」）
+      done       : 是否已完成
+      done_at    : 完成时间（用于日历统计「当天完成情况」）
+    """
+    __tablename__ = "daily_todos"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    zone = Column(String(20), nullable=False, default="personal")  # personal / work
+    title = Column(String(500), nullable=False)
+    todo_date = Column(String(10), nullable=False, index=True)   # YYYY-MM-DD，当前归属日期
+    start_date = Column(String(10), nullable=False)               # YYYY-MM-DD，最早创建日期
+    done = Column(Integer, default=0)                             # 0 = 未完成，1 = 已完成
+    done_at = Column(DateTime, nullable=True)                     # 完成时间
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    # 反向关系：一个待办属于一个用户
+    user = relationship("User", back_populates="daily_todos")
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "zone": self.zone,
+            "title": self.title,
+            "todoDate": self.todo_date,
+            "startDate": self.start_date,
+            "done": bool(self.done),
+            "doneAt": self.done_at.isoformat() if self.done_at else None,
             "createdAt": self.created_at.isoformat() if self.created_at else None,
             "updatedAt": self.updated_at.isoformat() if self.updated_at else None,
         }

@@ -3,17 +3,29 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useDataStore } from '@/stores/data'
-import { Plus, Circle, Clock, CheckCircle2, Sparkles, Loader2 } from '@lucide/vue'
+import { Plus, Circle, Clock, CheckCircle2, Sparkles, Loader2, ListTodo, Briefcase, User } from '@lucide/vue'
 import AddTopicDialog from '@/components/AddTopicDialog.vue'
+import { getDailySummary } from '@/api'
+import type { DailySummary } from '@/types'
+import { formatChinese, todayStr } from '@/composables/useDate'
 
 const router = useRouter()
 const data = useDataStore()
 const showAddTopic = ref(false)
 const ready = ref(false)
 
+// 今日待办汇总（顶部入口卡片）
+const todaySummary = ref<DailySummary | null>(null)
+
 onMounted(async () => {
   if (data.categories.length === 0) await data.loadCategories()
   if (data.topics.length === 0) await data.loadTopics()
+  // 加载今日待办汇总（不依赖主题数据）
+  try {
+    todaySummary.value = await getDailySummary()
+  } catch {
+    todaySummary.value = null
+  }
   ready.value = true
 })
 
@@ -32,6 +44,10 @@ const categoryStats = computed(() => {
 function goTopic(topicId: number) {
   data.selectTopic(topicId)
   router.push(`/topic/${topicId}`)
+}
+
+function goDaily() {
+  router.push('/daily')
 }
 </script>
 
@@ -53,6 +69,51 @@ function goTopic(topicId: number) {
       >
         <Plus :size="16" /> 新建主题
       </button>
+    </div>
+
+    <!-- 今日待办入口卡片 -->
+    <div
+      class="card p-5 flex items-center gap-5 cursor-pointer hover:border-primary-200 dark:hover:border-primary-800 transition-colors"
+      @click="goDaily"
+    >
+      <!-- 日期块 -->
+      <div class="text-center pr-5 border-r border-[var(--border-color)]">
+        <div class="text-xs text-[var(--text-tertiary)]">{{ todayStr().slice(5, 7) }}月</div>
+        <div class="text-3xl font-bold text-[var(--text-primary)] leading-tight">{{ todayStr().slice(8, 10) }}</div>
+        <div class="text-xs text-[var(--text-tertiary)]">{{ formatChinese(todayStr()).split(' · ')[1] || '' }}</div>
+      </div>
+
+      <!-- 分区待完成数量 -->
+      <div class="flex-1">
+        <div class="flex items-center gap-2 mb-3">
+          <ListTodo :size="16" class="text-primary-500" />
+          <h3 class="font-semibold text-sm text-[var(--text-primary)]">今日待办</h3>
+        </div>
+        <div class="flex gap-6">
+          <div>
+            <div class="text-xs text-[var(--text-tertiary)] mb-1">工作区</div>
+            <div class="flex items-baseline gap-1.5">
+              <span class="text-xl font-semibold text-[var(--text-primary)]">{{ todaySummary?.workTotal ?? 0 }}</span>
+              <span class="text-xs text-[var(--text-tertiary)]">项待完成</span>
+            </div>
+          </div>
+          <div>
+            <div class="text-xs text-[var(--text-tertiary)] mb-1">个人区</div>
+            <div class="flex items-baseline gap-1.5">
+              <span class="text-xl font-semibold text-[var(--text-primary)]">{{ todaySummary?.personalTotal ?? 0 }}</span>
+              <span class="text-xs text-[var(--text-tertiary)]">项待完成</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 进入按钮 -->
+      <div class="shrink-0">
+        <span class="inline-flex items-center gap-1 text-sm px-4 py-2 rounded-lg bg-primary-500 text-white hover:bg-primary-600 transition-colors">
+          进入每日待办
+          <Sparkles :size="14" />
+        </span>
+      </div>
     </div>
 
     <!-- 分类卡片网格 -->

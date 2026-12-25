@@ -150,3 +150,46 @@ class AnnualSummaryResponse(BaseModel):
     keyNumbers: str     # 关键数据
     chartSuggestions: str  # 图表建议
     pptContent: str     # 可直接放入 PPT 的图文内容
+
+
+# ──────────────────────────────────────────────
+# 每日待办（DailyTodo）
+# ──────────────────────────────────────────────
+class DailyTodoCreate(BaseModel):
+    """创建每日待办 — 只需标题和分区，日期默认今天"""
+    title: str = Field(..., min_length=1, max_length=500)
+    zone: str = Field(default="personal", pattern="^(personal|work)$")
+    date: Optional[str] = Field(None, pattern=r"^\d{4}-\d{2}-\d{2}$")  # 可选，默认今天
+
+
+class DailyTodoUpdate(BaseModel):
+    """更新每日待办 — 可改标题、分区、完成状态"""
+    title: Optional[str] = Field(None, min_length=1, max_length=500)
+    zone: Optional[str] = Field(None, pattern="^(personal|work)$")
+    done: Optional[bool] = None
+
+
+class DailyTodoOut(BaseModel):
+    id: int
+    zone: str
+    title: str
+    todoDate: str
+    startDate: str
+    done: bool
+    doneAt: Optional[str] = None
+    createdAt: Optional[str] = None
+    updatedAt: Optional[str] = None
+
+    model_config = {"from_attributes": True}
+
+
+class DailyTodoSummary(BaseModel):
+    """某天的待办汇总（总览面板入口 + 日历点选查看用）"""
+    date: str
+    total: int            # 当天待办总数
+    done: int             # 已完成数
+    personalTotal: int    # 个人区总数
+    personalDone: int     # 个人区完成数
+    workTotal: int        # 工作区总数
+    workDone: int         # 工作区完成数
+    pending: int          # 未完成数

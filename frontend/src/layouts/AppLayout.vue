@@ -9,7 +9,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useThemeStore } from '@/stores/theme'
 import { useDataStore } from '@/stores/data'
 import { useAuthStore } from '@/stores/auth'
-import { Sun, Moon, Monitor, Pencil, Trash2, LayoutDashboard, BarChart3, Menu, X, LogOut, User } from '@lucide/vue'
+import { Sun, Moon, Monitor, Pencil, Trash2, LayoutDashboard, BarChart3, Menu, X, LogOut, User, ListTodo, CalendarDays } from '@lucide/vue'
 import type { ThemeMode, Topic } from '@/types'
 import EditTopicDialog from '@/components/EditTopicDialog.vue'
 
@@ -51,6 +51,16 @@ function goTopic(topicId: number) {
 function goHome() {
   mobileMenuOpen.value = false
   router.push('/')
+}
+
+function goDaily() {
+  mobileMenuOpen.value = false
+  router.push('/daily')
+}
+
+function goCalendar() {
+  mobileMenuOpen.value = false
+  router.push('/calendar')
 }
 
 function goAchievement(topicId: number) {
@@ -113,6 +123,34 @@ async function handleLogout() {
         >
           <LayoutDashboard :size="18" />
           总览面板
+        </button>
+
+        <!-- 每日待办 -->
+        <button
+          @click="goDaily"
+          :class="[
+            'w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors',
+            route.name === 'daily'
+              ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-300 font-medium'
+              : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]',
+          ]"
+        >
+          <ListTodo :size="18" />
+          每日待办
+        </button>
+
+        <!-- 日历 -->
+        <button
+          @click="goCalendar"
+          :class="[
+            'w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors',
+            route.name === 'calendar'
+              ? 'bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-300 font-medium'
+              : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]',
+          ]"
+        >
+          <CalendarDays :size="18" />
+          日历
         </button>
 
         <!-- 按分类分组主题 -->
