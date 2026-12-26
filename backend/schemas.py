@@ -18,6 +18,7 @@ class RegisterRequest(BaseModel):
     """注册/登录请求 — 共享同一个 Schema"""
     username: str = Field(..., min_length=1, max_length=50, description="用户名")
     password: str = Field(..., min_length=1, max_length=100, description="密码（无复杂度要求）")
+    inviteCode: Optional[str] = Field(None, max_length=100, description="邀请码（站长开启 REGISTER_CODE 时必填）")
 
 
 class UserOut(BaseModel):

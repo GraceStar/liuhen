@@ -12,15 +12,26 @@ JWT 工作流程（类比 Android 的 Session/Token）：
   3. 前端把令牌存 localStorage → 以后每次请求都放在 Authorization 头里
   4. 后端用 get_current_user 解析令牌 → 知道是谁在操作
 """
-from fastapi import APIRouter, Depends, HTTPException, Header
+import os
+from fastapi import APIRouter, Depends, HTTPException, Header, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from database import get_db
 from models import User, Topic
 from schemas import RegisterRequest, LoginResponse, UserOut
 from auth import hash_password, verify_password, create_token, decode_token
+from ratelimit import limiter, client_ip
 
 router = APIRouter(prefix="/api/auth", tags=["用户认证"])
+
+
+def register_invite_code() -> str:
+    """
+    注册邀请码（在 backend/.env 里配置 REGISTER_CODE）。
+    为空 = 不限制；非空 = 注册时必须填对才能创建账号。
+    改完 .env 要重启后端（systemctl restart liuhen）才生效。
+    """
+    return os.getenv("REGISTER_CODE", "").strip()
 
 
 # ──────────────────────────────────────────────
@@ -62,19 +73,36 @@ async def get_current_user(
 
 
 # ──────────────────────────────────────────────
+# 注册配置（前端用来决定是否显示邀请码输入框）
+# ──────────────────────────────────────────────
+@router.get("/register-config")
+async def register_config():
+    return {"inviteRequired": bool(register_invite_code())}
+
+
+# ──────────────────────────────────────────────
 # 注册
 # ──────────────────────────────────────────────
 @router.post("/register", response_model=LoginResponse)
-async def register(data: RegisterRequest, db: AsyncSession = Depends(get_db)):
+async def register(data: RegisterRequest, request: Request, db: AsyncSession = Depends(get_db)):
     """
     用户注册：用户名 + 密码即可，没有复杂度要求。
-    
+
+    防刷措施：
+      1. 同一 IP 每小时最多 5 次注册（挡脚本批量注册）
+      2. 如果 .env 配了 REGISTER_CODE，必须填对邀请码才能注册
     1. 检查用户名是否已被占用
     2. 对密码做哈希（不存明文）
     3. 创建用户
     4. 自动创建默认的「日常工作」主题
     5. 返回 JWT 令牌（注册即登录）
     """
+    limiter.check("register", client_ip(request), limit=5, window_seconds=3600)
+
+    code = register_invite_code()
+    if code and (data.inviteCode or "").strip() != code:
+        raise HTTPException(status_code=403, detail="邀请码不正确，请向站长索取")
+
     # 检查用户名唯一性
     existing = await db.execute(select(User).where(User.username == data.username))
     if existing.scalar_one_or_none():
@@ -123,10 +151,13 @@ async def register(data: RegisterRequest, db: AsyncSession = Depends(get_db)):
 # 登录
 # ──────────────────────────────────────────────
 @router.post("/login", response_model=LoginResponse)
-async def login(data: RegisterRequest, db: AsyncSession = Depends(get_db)):
+async def login(data: RegisterRequest, request: Request, db: AsyncSession = Depends(get_db)):
     """
     用户登录：验证用户名密码，返回 JWT 令牌。
+    同一 IP 5 分钟内最多 10 次尝试，防止暴力猜密码。
     """
+    limiter.check("login", client_ip(request), limit=10, window_seconds=300)
+
     # 按用户名查找
     result = await db.execute(select(User).where(User.username == data.username))
     user = result.scalar_one_or_none()

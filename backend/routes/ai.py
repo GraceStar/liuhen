@@ -14,6 +14,7 @@ from models import Task, Topic, User
 from schemas import AIAnalysisRequest, AnnualSummaryRequest
 from services.ai_service import analyze_achievements, generate_annual_summary
 from routes.auth import get_current_user
+from ratelimit import limiter
 
 router = APIRouter(prefix="/api/ai", tags=["AI分析"])
 
@@ -27,7 +28,10 @@ async def analyze_topic(
     """
     AI 复盘：分析指定主题的已完成任务，生成成果总结和改进建议。
     只分析当前用户自己的主题。
+    限流：每个用户每小时最多 20 次（AI 调用按 token 计费，防止被刷爆余额）。
     """
+    limiter.check("ai_analyze", str(current_user.id), limit=20, window_seconds=3600)
+
     # 验证主题归属
     result = await db.execute(
         select(Topic).where(Topic.id == data.topicId, Topic.user_id == current_user.id)
@@ -64,7 +68,10 @@ async def annual_summary(
     """
     生成年终工作总结（PPT 友好格式：大纲 + 关键数字 + 图表建议）。
     只分析当前用户自己的主题。
+    限流：每个用户每小时最多 5 次（年终总结输入输出都很长，更费钱）。
     """
+    limiter.check("ai_annual", str(current_user.id), limit=5, window_seconds=3600)
+
     result = await db.execute(
         select(Topic).where(Topic.id == data.topicId, Topic.user_id == current_user.id)
     )

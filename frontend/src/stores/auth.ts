@@ -63,10 +63,10 @@ export const useAuthStore = defineStore('auth', () => {
   // ─── 公开方法 ───
 
   /** 注册新用户 */
-  async function register(username: string, password: string) {
+  async function register(username: string, password: string, inviteCode?: string) {
     loading.value = true
     try {
-      const result = await api.register(username, password)
+      const result = await api.register(username, password, inviteCode)
       persist(result.token, result.user)
       return result
     } finally {

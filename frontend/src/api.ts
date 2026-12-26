@@ -29,9 +29,13 @@ export default http
 // ──────────────────────────────────────────────
 // 认证接口
 // ──────────────────────────────────────────────
-/** 注册新用户 */
-export const register = (username: string, password: string) =>
-  http.post<AuthResult>('/auth/register', { username, password }).then(r => r.data)
+/** 注册新用户（inviteCode 仅在站长开启邀请码时需要） */
+export const register = (username: string, password: string, inviteCode?: string) =>
+  http.post<AuthResult>('/auth/register', { username, password, inviteCode }).then(r => r.data)
+
+/** 查询注册配置：是否开启邀请码 */
+export const getRegisterConfig = () =>
+  http.get<{ inviteRequired: boolean }>('/auth/register-config').then(r => r.data)
 
 /** 登录 */
 export const login = (username: string, password: string) =>
