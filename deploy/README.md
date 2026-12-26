@@ -92,3 +92,12 @@ bash /opt/liuhen/deploy/update-backend.sh
 ## 后续：配域名 + HTTPS
 
 详见 [HTTPS-SETUP.md](./HTTPS-SETUP.md)（可选）
+
+## 安全加固（可选，建议做）
+
+```bash
+bash /opt/liuhen/deploy/harden.sh
+```
+
+脚本会：UFW 只放行 22/80/443、fail2ban 防 SSH 爆破、关闭 SSH 密码登录（需已配置公钥）、
+自动安全更新、`.env`/数据库权限 600、每天 04:30 备份数据库到 `/opt/backups/liuhen`（保留 14 天）。
