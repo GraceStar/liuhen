@@ -93,11 +93,17 @@ bash /opt/liuhen/deploy/update-backend.sh
 
 详见 [HTTPS-SETUP.md](./HTTPS-SETUP.md)（可选）
 
-## 安全加固（可选，建议做）
+## 服务侧加固（只涉及应用本身，不改系统/SSH）
+
+已内置在代码里，更新后自动生效：
+
+- 接口限流（`backend/ratelimit.py`）：注册 5 次/小时/IP、登录 10 次/5 分钟/IP、AI 分析 20 次/小时/用户、年终总结 5 次/小时/用户，超出返回 429
+- Nginx 限流（`deploy/nginx.conf`）：`/api/auth/` 10 次/分/IP、`/api/` 120 次/分/IP；`/docs` 仅本机可访问
+- 注册邀请码（可选）：服务器 `backend/.env` 加 `REGISTER_CODE=你的暗号` 后重启，注册页会自动出现邀请码输入框
+- 数据库每日备份（可选，执行一次）：
 
 ```bash
-bash /opt/liuhen/deploy/harden.sh
+bash /opt/liuhen/deploy/backup-db.sh
 ```
 
-脚本会：UFW 只放行 22/80/443、fail2ban 防 SSH 爆破、关闭 SSH 密码登录（需已配置公钥）、
-自动安全更新、`.env`/数据库权限 600、每天 04:30 备份数据库到 `/opt/backups/liuhen`（保留 14 天）。
+每天 04:30 热备份到 `/opt/backups/liuhen/liuhen-日期.db`，保留 14 天。
