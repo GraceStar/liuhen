@@ -3,8 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- viewport-fit=cover：让页面延伸到 iPhone 刘海/底部横条区域，配合 CSS 的 safe-area 处理 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>留痕 · 个人工作学习记录面板</title>
+
+    <!-- ─── PWA / 添加到主屏幕 ─── -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#5b7c99" />
+    <!-- 安卓 Chrome：允许添加到桌面后以独立窗口运行 -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <!-- iOS Safari：独立窗口、状态栏样式、桌面图标、应用名 -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="留痕" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+
     <!-- Inter 字体 - 现代极简风格首选 -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

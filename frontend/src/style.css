@@ -153,3 +153,53 @@ body {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--text-tertiary); }
+
+/* ──────────────────────────────────────────────
+   移动端适配（2026-12 新增）
+   ────────────────────────────────────────────── */
+
+html {
+  /* 移动端点击按钮时去掉那层灰色高亮方块，更接近原生 App 的手感 */
+  -webkit-tap-highlight-color: transparent;
+  /* 防止横屏/系统字号设置把页面文字“自动放大”撑乱布局 */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  /* 防止某些长内容（长单词/链接）把页面撑出横向滚动条 */
+  overflow-x: hidden;
+}
+
+/*
+ * iOS Safari 有个脾气：输入框字号小于 16px 时，聚焦会自动把整页放大。
+ * 手机端统一把输入框/下拉框字号设为 16px，避免「一点输入框页面就放大」。
+ * （只在 <1024px 的触屏布局生效，桌面端不受影响）
+ */
+@media (max-width: 1023px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/*
+ * 触摸设备没有真正的 hover：
+ * 桌面端的 hover 阴影/上浮效果在手机上点一下会「卡住」不消失，这里统一关掉。
+ */
+@media (hover: none) {
+  .card:hover {
+    box-shadow: var(--shadow-sm);
+  }
+  .btn-magnetic:hover {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+/* iPhone 底部小黑条（安全区）：给固定在底部的导航栏留出内边距 */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+

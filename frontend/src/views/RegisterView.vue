@@ -49,8 +49,8 @@ function goLogin() {
 </script>
 
 <template>
-  <div class="min-h-screen flex items-center justify-center bg-[var(--bg-page)] p-4">
-    <div class="card w-full max-w-sm p-8 space-y-6">
+  <div class="min-h-dvh flex items-center justify-center bg-[var(--bg-page)] p-4">
+    <div class="card w-full max-w-sm p-6 sm:p-8 space-y-6">
       <!-- Logo -->
       <div class="text-center">
         <div class="w-12 h-12 rounded-xl gradient-brand flex items-center justify-center text-white font-bold text-lg mx-auto">

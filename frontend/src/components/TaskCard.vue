@@ -101,8 +101,8 @@ function moveTo(status: TaskStatus) {
           </div>
         </div>
 
-        <!-- 操作按钮 -->
-        <div class="hidden group-hover:flex items-center gap-1 shrink-0">
+        <!-- 操作按钮：桌面上鼠标移上去才显示（group-hover），手机/平板上常显 -->
+        <div class="hidden group-hover:flex max-md:flex items-center gap-1 shrink-0">
           <!-- 状态流转 -->
           <button
             v-if="config.prev"

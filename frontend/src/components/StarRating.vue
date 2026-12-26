@@ -11,14 +11,14 @@ function setStar(n: number) {
 </script>
 
 <template>
-  <span class="inline-flex gap-0.5">
+  <span class="inline-flex gap-0.5 md:gap-0.5">
     <button
       v-for="n in stars"
       :key="n"
       type="button"
       :disabled="readonly"
       @click="setStar(n)"
-      :class="['star p-0.5 text-sm', { active: n <= modelValue, 'cursor-pointer hover:scale-110': !readonly }]"
+      :class="['star p-1 md:p-0.5 text-base md:text-sm leading-none', { active: n <= modelValue, 'cursor-pointer hover:scale-110': !readonly }]"
     >
       ★
     </button>

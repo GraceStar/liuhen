@@ -112,3 +112,15 @@ const app = createApp(App)
 app.use(createPinia())  // Pinia 状态管理
 app.use(router)         // Vue Router
 app.mount('#app')       // 挂载到 index.html 的 #app
+
+// ─── PWA：注册 Service Worker（仅生产构建生效） ───
+// 为什么只在生产注册？
+//   - 开发环境（npm run dev）热更新频繁，Service Worker 的缓存会干扰调试
+//   - Service Worker 要求 HTTPS 或 localhost，线上部署到 http://域名 时要先配好 HTTPS
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch((err) => {
+      console.warn('[PWA] Service Worker 注册失败：', err)
+    })
+  })
+}

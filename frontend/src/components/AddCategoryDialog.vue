@@ -44,7 +44,7 @@ async function submit() {
 <template>
   <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
     <div class="absolute inset-0 bg-black/30" @click="emit('close')" />
-    <div class="card relative w-full max-w-md p-6 space-y-4">
+    <div class="card relative w-full max-w-md max-h-[90dvh] overflow-y-auto p-5 sm:p-6 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-semibold text-[var(--text-primary)]">新建父主题</h3>
         <button @click="emit('close')" class="p-1 rounded hover:bg-[var(--bg-surface-hover)] text-[var(--text-tertiary)]">

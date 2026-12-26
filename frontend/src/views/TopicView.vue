@@ -69,9 +69,9 @@ const columns = computed(() => [
     <Loader2 :size="24" class="animate-spin text-primary-500" />
   </div>
 
-  <div v-else-if="data.activeTopic" class="p-6 space-y-4">
+  <div v-else-if="data.activeTopic" class="p-4 md:p-6 space-y-4">
     <!-- 头部 -->
-    <div class="flex items-center justify-between">
+    <div class="flex items-start justify-between flex-wrap gap-3">
       <div>
         <div class="flex items-center gap-2">
           <h1 class="text-xl font-bold text-[var(--text-primary)]">{{ data.activeTopic.name }}</h1>
@@ -90,7 +90,7 @@ const columns = computed(() => [
 
       <button
         @click="router.push(`/achievement/${data.activeTopicId}`)"
-        class="btn-magnetic flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg border border-[var(--border-color)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-secondary)]"
+        class="btn-magnetic flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg border border-[var(--border-color)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-secondary)] shrink-0"
       >
         <BarChart3 :size="16" />
         成果面板

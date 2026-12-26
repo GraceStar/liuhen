@@ -123,7 +123,7 @@ const viewingToday = computed(() => isToday(currentDate.value))
 </script>
 
 <template>
-  <div class="p-6 max-w-5xl mx-auto space-y-6">
+  <div class="p-4 md:p-6 max-w-5xl mx-auto space-y-4 md:space-y-6">
     <!-- 顶部标题 + 日期切换 -->
     <div class="flex items-center justify-between flex-wrap gap-4">
       <div>
@@ -131,17 +131,17 @@ const viewingToday = computed(() => isToday(currentDate.value))
         <p class="text-sm text-[var(--text-secondary)] mt-0.5">{{ formatChinese(currentDate) }}</p>
       </div>
       <div class="flex items-center gap-2">
-        <button @click="goPrev" class="p-2 rounded-lg border border-[var(--border-color)] hover:bg-[var(--bg-surface-hover)] transition-colors">
+        <button @click="goPrev" class="p-2.5 rounded-lg border border-[var(--border-color)] hover:bg-[var(--bg-surface-hover)] transition-colors">
           <ChevronLeft :size="16" />
         </button>
         <button
           @click="goToday"
           :disabled="viewingToday"
-          class="px-3 py-1.5 text-sm rounded-lg border border-[var(--border-color)] hover:bg-[var(--bg-surface-hover)] transition-colors disabled:opacity-50 disabled:cursor-default"
+          class="px-3 py-2 rounded-lg border border-[var(--border-color)] hover:bg-[var(--bg-surface-hover)] transition-colors disabled:opacity-50 disabled:cursor-default"
         >
           今天
         </button>
-        <button @click="goNext" class="p-2 rounded-lg border border-[var(--border-color)] hover:bg-[var(--bg-surface-hover)] transition-colors">
+        <button @click="goNext" class="p-2.5 rounded-lg border border-[var(--border-color)] hover:bg-[var(--bg-surface-hover)] transition-colors">
           <ChevronRight :size="16" />
         </button>
       </div>
@@ -172,7 +172,7 @@ const viewingToday = computed(() => isToday(currentDate.value))
         </div>
 
         <!-- 待办列表 -->
-        <div class="flex-1 px-3 py-2 space-y-0.5 max-h-[460px] overflow-y-auto">
+        <div class="flex-1 px-3 py-2 space-y-0.5 max-h-[42vh] md:max-h-[460px] overflow-y-auto">
           <div
             v-for="todo in personalTodos"
             :key="todo.id"
@@ -182,7 +182,7 @@ const viewingToday = computed(() => isToday(currentDate.value))
             <button
               @click="toggleDone(todo)"
               :class="[
-                'w-5 h-5 mt-0.5 rounded-md border flex items-center justify-center shrink-0 transition-colors',
+                'w-6 h-6 md:w-5 md:h-5 mt-0.5 rounded-md border flex items-center justify-center shrink-0 transition-colors',
                 todo.done
                   ? 'bg-primary-500 border-primary-500 text-white'
                   : 'border-[var(--border-color)] hover:border-primary-400',
@@ -207,7 +207,7 @@ const viewingToday = computed(() => isToday(currentDate.value))
             <!-- 删除 -->
             <button
               @click="handleDelete(todo)"
-              class="p-1 rounded opacity-0 group-hover:opacity-100 hover:bg-red-50 dark:hover:bg-red-900/20 text-[var(--text-tertiary)] hover:text-red-500 transition-all"
+              class="p-1.5 md:p-1 rounded opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:bg-red-50 dark:hover:bg-red-900/20 text-[var(--text-tertiary)] hover:text-red-500 transition-all"
               title="删除"
             >
               <Trash2 :size="14" />
@@ -231,7 +231,7 @@ const viewingToday = computed(() => isToday(currentDate.value))
           />
           <button
             @click="handleAdd('personal')"
-            class="p-1.5 rounded-lg bg-primary-500 text-white hover:bg-primary-600 transition-colors"
+            class="p-2 rounded-lg bg-primary-500 text-white hover:bg-primary-600 transition-colors"
             title="添加"
           >
             <Plus :size="16" />
@@ -261,7 +261,7 @@ const viewingToday = computed(() => isToday(currentDate.value))
             <button
               @click="toggleDone(todo)"
               :class="[
-                'w-5 h-5 mt-0.5 rounded-md border flex items-center justify-center shrink-0 transition-colors',
+                'w-6 h-6 md:w-5 md:h-5 mt-0.5 rounded-md border flex items-center justify-center shrink-0 transition-colors',
                 todo.done
                   ? 'bg-primary-500 border-primary-500 text-white'
                   : 'border-[var(--border-color)] hover:border-primary-400',
@@ -284,7 +284,7 @@ const viewingToday = computed(() => isToday(currentDate.value))
 
             <button
               @click="handleDelete(todo)"
-              class="p-1 rounded opacity-0 group-hover:opacity-100 hover:bg-red-50 dark:hover:bg-red-900/20 text-[var(--text-tertiary)] hover:text-red-500 transition-all"
+              class="p-1.5 md:p-1 rounded opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:bg-red-50 dark:hover:bg-red-900/20 text-[var(--text-tertiary)] hover:text-red-500 transition-all"
               title="删除"
             >
               <Trash2 :size="14" />
@@ -308,7 +308,7 @@ const viewingToday = computed(() => isToday(currentDate.value))
           />
           <button
             @click="handleAdd('work')"
-            class="p-1.5 rounded-lg bg-primary-500 text-white hover:bg-primary-600 transition-colors"
+            class="p-2 rounded-lg bg-primary-500 text-white hover:bg-primary-600 transition-colors"
             title="添加"
           >
             <Plus :size="16" />

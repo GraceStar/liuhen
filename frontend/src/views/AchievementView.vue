@@ -121,7 +121,7 @@ watch([selectedYear, selectedMonth, minImportance], loadAchievements)
     <Loader2 :size="24" class="animate-spin text-primary-500" />
   </div>
 
-  <div v-else-if="data.activeTopic" class="p-6 max-w-5xl mx-auto space-y-6">
+  <div v-else-if="data.activeTopic" class="p-4 md:p-6 max-w-5xl mx-auto space-y-4 md:space-y-6">
     <!-- 返回 -->
     <button @click="router.push(`/topic/${topicId}`)"
       class="flex items-center gap-1.5 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">

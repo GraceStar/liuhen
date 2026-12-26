@@ -116,7 +116,7 @@ function openDay(dateStr: string) {
 </script>
 
 <template>
-  <div class="p-6 max-w-5xl mx-auto space-y-6">
+  <div class="p-4 md:p-6 max-w-5xl mx-auto space-y-4 md:space-y-6">
     <!-- 顶部标题 + 年月切换 -->
     <div class="flex items-center justify-between flex-wrap gap-4">
       <div>
@@ -124,7 +124,7 @@ function openDay(dateStr: string) {
         <p class="text-sm text-[var(--text-secondary)] mt-0.5">查看每天待办完成情况</p>
       </div>
       <div class="flex items-center gap-2">
-        <button @click="prevMonth" class="p-2 rounded-lg border border-[var(--border-color)] hover:bg-[var(--bg-surface-hover)] transition-colors">
+        <button @click="prevMonth" class="p-2.5 rounded-lg border border-[var(--border-color)] hover:bg-[var(--bg-surface-hover)] transition-colors">
           <ChevronLeft :size="16" />
         </button>
         <div class="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[var(--border-color)] text-sm font-medium">
@@ -143,7 +143,7 @@ function openDay(dateStr: string) {
             <option v-for="m in 12" :key="m" :value="m">{{ m }}月</option>
           </select>
         </div>
-        <button @click="nextMonth" class="p-2 rounded-lg border border-[var(--border-color)] hover:bg-[var(--bg-surface-hover)] transition-colors">
+        <button @click="nextMonth" class="p-2.5 rounded-lg border border-[var(--border-color)] hover:bg-[var(--bg-surface-hover)] transition-colors">
           <ChevronRight :size="16" />
         </button>
         <button @click="goToday" class="px-3 py-1.5 text-sm rounded-lg border border-[var(--border-color)] hover:bg-[var(--bg-surface-hover)] transition-colors">
@@ -153,7 +153,7 @@ function openDay(dateStr: string) {
     </div>
 
     <!-- 日历主体 -->
-    <div class="card p-5">
+    <div class="card p-3 md:p-5">
       <!-- 星期表头 -->
       <div class="grid grid-cols-7 gap-1 mb-2">
         <div v-for="w in ['一', '二', '三', '四', '五', '六', '日']" :key="w"
@@ -172,7 +172,7 @@ function openDay(dateStr: string) {
           :key="i"
           @click="cell.dateStr && selectDate(cell.dateStr)"
           :class="[
-            'relative h-16 rounded-lg flex flex-col items-center justify-center cursor-pointer transition-colors',
+            'relative h-14 md:h-16 rounded-lg flex flex-col items-center justify-center cursor-pointer transition-colors',
             cell.dateStr === selectedDate
               ? 'bg-primary-500 text-white'
               : cell.dateStr && isToday(cell.dateStr)
@@ -210,7 +210,7 @@ function openDay(dateStr: string) {
     </div>
 
     <!-- 选中日详情 -->
-    <div class="card p-5">
+    <div class="card p-4 md:p-5">
       <div class="flex items-center justify-between mb-4">
         <div>
           <h2 class="text-sm font-medium text-[var(--text-primary)]">{{ formatChinese(selectedDate) }}</h2>

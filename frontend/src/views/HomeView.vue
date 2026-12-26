@@ -78,23 +78,23 @@ function openAddTopic(categoryId?: number) {
     <Loader2 :size="24" class="animate-spin text-primary-500" />
   </div>
 
-  <div v-else class="p-6 max-w-5xl mx-auto space-y-6">
+  <div v-else class="p-4 md:p-6 max-w-5xl mx-auto space-y-4 md:space-y-6">
     <!-- 页面标题 -->
     <div class="flex items-center justify-between flex-wrap gap-3">
       <div>
         <h1 class="text-xl font-bold text-[var(--text-primary)]">总览面板</h1>
         <p class="text-sm text-[var(--text-secondary)] mt-0.5">结构化记录工作、学习与生活观察</p>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 w-full sm:w-auto">
         <button
           @click="showAddCategory = true"
-          class="flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg border border-[var(--border-color)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-secondary)] transition-colors"
+          class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 text-[13px] sm:text-sm font-medium rounded-lg border border-[var(--border-color)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-secondary)] transition-colors"
         >
           <FolderPlus :size="16" /> 新建父主题
         </button>
         <button
           @click="openAddTopic()"
-          class="btn-magnetic flex items-center gap-1.5 px-4 py-2 text-sm font-medium bg-primary-500 text-white rounded-lg hover:bg-primary-600"
+          class="btn-magnetic flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 text-[13px] sm:text-sm font-medium bg-primary-500 text-white rounded-lg hover:bg-primary-600"
         >
           <Plus :size="16" /> 新建主题
         </button>
@@ -103,11 +103,11 @@ function openAddTopic(categoryId?: number) {
 
     <!-- 今日待办入口卡片 -->
     <div
-      class="card p-5 flex items-center gap-5 cursor-pointer hover:border-primary-200 dark:hover:border-primary-800 transition-colors"
+      class="card p-4 md:p-5 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 cursor-pointer hover:border-primary-200 dark:hover:border-primary-800 transition-colors"
       @click="goDaily"
     >
       <!-- 日期块 -->
-      <div class="text-center pr-5 border-r border-[var(--border-color)]">
+      <div class="flex items-center gap-3 sm:block sm:text-center sm:pr-5 sm:border-r border-b sm:border-b-0 border-[var(--border-color)] pb-3 sm:pb-0">
         <div class="text-xs text-[var(--text-tertiary)]">{{ todayStr().slice(5, 7) }}月</div>
         <div class="text-3xl font-bold text-[var(--text-primary)] leading-tight">{{ todayStr().slice(8, 10) }}</div>
         <div class="text-xs text-[var(--text-tertiary)]">{{ formatChinese(todayStr()).split(' · ')[1] || '' }}</div>
@@ -139,7 +139,7 @@ function openAddTopic(categoryId?: number) {
 
       <!-- 进入按钮 -->
       <div class="shrink-0">
-        <span class="inline-flex items-center gap-1 text-sm px-4 py-2 rounded-lg bg-primary-500 text-white hover:bg-primary-600 transition-colors">
+        <span class="hidden sm:inline-flex items-center gap-1 text-sm px-4 py-2 rounded-lg bg-primary-500 text-white hover:bg-primary-600 transition-colors">
           进入每日待办
           <Sparkles :size="14" />
         </span>
@@ -151,7 +151,7 @@ function openAddTopic(categoryId?: number) {
       <div
         v-for="stat in categoryStats"
         :key="stat.id"
-        class="card p-5 space-y-4 hover:border-primary-200 dark:hover:border-primary-800 transition-colors"
+        class="card p-4 md:p-5 space-y-4 hover:border-primary-200 dark:hover:border-primary-800 transition-colors"
       >
         <!-- 父主题头部 -->
         <div class="flex items-start justify-between gap-2">
