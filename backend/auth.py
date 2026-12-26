@@ -12,17 +12,53 @@ JWT 令牌说明：
 """
 import hashlib
 import os
+import secrets
 import time
 from datetime import datetime, timedelta, timezone
 
 import jwt  # pip install pyjwt
 
 # ──────────────────────────────────────────────
-# JWT 配置（生产环境应使用环境变量，这里为简单写死）
+# JWT 配置
 # ──────────────────────────────────────────────
 # SECRET 是签名令牌的密钥，只有服务端知道。泄露了 = 任何人可以伪造令牌。
-# 建议改成随机字符串：python -c "import secrets; print(secrets.token_hex(32))"
-SECRET_KEY = "liuhen-dev-secret-change-me-in-production"
+# 取值顺序：
+#   1. 环境变量 SECRET_KEY（推荐，写在服务器 backend/.env 里）
+#   2. 本地文件 backend/.secret_key（没配环境变量时自动生成并保存，已在 .gitignore 中）
+# 绝对不能把真实密钥写死在代码里提交到 GitHub。
+def _load_secret_key() -> str:
+    env_key = os.getenv("SECRET_KEY", "").strip()
+    if env_key:
+        return env_key
+
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".secret_key")
+    # 已存在就直接读
+    for _ in range(5):
+        if os.path.exists(path):
+            try:
+                val = open(path, encoding="utf-8").read().strip()
+                if val:
+                    return val
+            except OSError:
+                pass
+        try:
+            # O_EXCL 保证多 worker 同时启动时只有一个能创建成功
+            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError:
+            time.sleep(0.1)   # 另一个 worker 正在写，稍等再读
+            continue
+        except OSError:
+            break
+        val = secrets.token_hex(32)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(val)
+        return val
+
+    # 文件系统不可写时的兜底（仅本地开发可接受）
+    return "liuhen-dev-secret-change-me-in-production"
+
+
+SECRET_KEY = _load_secret_key()
 # 令牌有效期：7 天
 TOKEN_EXPIRE_DAYS = 7
 # 加密算法（HS256 是对称加密，最常见的选择）
